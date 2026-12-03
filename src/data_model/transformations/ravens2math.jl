@@ -268,6 +268,7 @@ function _map_ravens2math_nw!(data_math::MathematicalModel, data_ravens::RavensM
             ravens2math_func!(data_math, data_ravens)
         end
 
+        _make_multiconductor!(data_math) # added RF
         find_conductor_ids!(data_math)
         _map_conductor_ids!(data_math)
         _map_settings_vbases_default!(data_math)
