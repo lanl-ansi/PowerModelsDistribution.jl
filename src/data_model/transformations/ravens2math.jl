@@ -268,7 +268,6 @@ function _map_ravens2math_nw!(data_math::MathematicalModel, data_ravens::RavensM
             ravens2math_func!(data_math, data_ravens)
         end
 
-        _make_multiconductor!(data_math) # added RF
         find_conductor_ids!(data_math)
         _map_conductor_ids!(data_math)
         _map_settings_vbases_default!(data_math)
@@ -1584,18 +1583,8 @@ function _map_ravens2math_energy_source!(data_math::MathematicalModel{NetworkMod
             end
         end
 
-        
-    # Check that connections and bus terminals have the same number of phases, if not, assume connections is correct
-        if (haskey(bus_conn, "terminals"))
-            if (bus_conn["terminals"] != math_obj["connections"])
-                bus_conn["terminals"] = math_obj["connections"]
-                nphases = length(bus_conn["terminals"])
-                # Add vmin and vmax to bus if missing (correct number of terminals)
-                bus_conn["vmin"] = fill(0.0, nphases)
-                bus_conn["vmax"] = fill(Inf, nphases)
-                bus_conn["grounded"] = zeros(Bool, nphases)
-            end
-        else
+        # Check that connections and bus terminals have the same number of phases, if not, assume connections is correct
+        if (bus_conn["terminals"] != math_obj["connections"])
             bus_conn["terminals"] = math_obj["connections"]
             nphases = length(bus_conn["terminals"])
             # Add vmin and vmax to bus if missing (correct number of terminals)
