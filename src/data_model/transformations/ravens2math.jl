@@ -1584,7 +1584,7 @@ function _map_ravens2math_energy_source!(data_math::MathematicalModel{NetworkMod
         end
 
         # Check that connections and bus terminals have the same number of phases, if not, assume connections is correct
-        if (bus_conn["terminals"] != math_obj["connections"])
+        if (bus_conn["terminals"] != math_obj["connections"]) || !(haskey(bus_conn, "terminals"))
             bus_conn["terminals"] = math_obj["connections"]
             nphases = length(bus_conn["terminals"])
             # Add vmin and vmax to bus if missing (correct number of terminals)
