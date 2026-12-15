@@ -94,7 +94,7 @@ function transform_solution_ravens(
     make_si_extensions::Vector{<:Function}=Function[],
     dimensionalize_math_extensions::Dict{String,<:Dict{String,<:Vector{<:String}}}=Dict{String,Dict{String,Vector{String}}}(),
     fix_switch_states::Bool=false
-)::RavensModel
+)
     # convert solution to si
     solution_math = solution_make_si(
         solution_math,
