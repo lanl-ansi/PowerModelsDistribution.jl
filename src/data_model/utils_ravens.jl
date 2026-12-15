@@ -315,23 +315,13 @@ end
 
 find_base_voltages(data::RavensModel)::Dict{String,Any} = find_base_voltages(data.data)
 
-function _recursive_dict_get(dict::Dict, path::Vector{<:Any}, default::Any)::Any
+function _recursive_dict_get(dict::Union{Dict,RavensModel,JSON.Object{String,Any}}, path::Vector{<:Any}, default::Any)::Any
     if length(path) > 1
         return _recursive_dict_get(get(dict, path[1], Dict()), path[2:end], default)
     else
         return get(dict, path[1], default)
     end
 end
-
-function _recursive_dict_get(dict::RavensModel, path::Vector{<:Any}, default::Any)::Any
-    if length(path) > 1
-        return _recursive_dict_get(get(dict, path[1], Dict()), path[2:end], default)
-    else
-        return get(dict, path[1], default)
-    end
-end
-
-
 
 
 function _recursive_dict_set!(dict::Dict, path::Vector{<:Any}, value::Any)
