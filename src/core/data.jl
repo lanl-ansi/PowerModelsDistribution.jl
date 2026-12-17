@@ -49,7 +49,6 @@ Version of `apply_pmd!` that supports kwargs
 """
 function apply_pmd!(func!::Function, data::Dict{String,<:Any}; apply_to_subnetworks::Bool=true, kwargs...)
     data_it = _IM.ismultiinfrastructure(data) ? data["it"][pmd_it_name] : data
-
     if ismultinetwork(data_it) && apply_to_subnetworks
         for (nw, nw_data) in data_it["nw"]
             func!(nw_data; kwargs...)
@@ -74,6 +73,7 @@ apply_pmd!(func!::Function, data::DistributionModel{NetworkModel}; apply_to_subn
 Version of `apply_pmd!` that supports kwargs
 """
 function apply_pmd!(func!::Function, data::DistributionModel{MultinetworkModel}; apply_to_subnetworks::Bool=true, kwargs...)
+    
     if apply_to_subnetworks
         for (nw, nw_data) in data.nw
             func!(nw_data; kwargs...)
@@ -162,7 +162,11 @@ Version of `apply_pmd!` that supports args and kwargs
 function apply_pmd!(func!::Function, data::DistributionModel{MultinetworkModel}, args...; apply_to_subnetworks::Bool=true, kwargs...)
     if apply_to_subnetworks
         for (nw, nw_data) in data["nw"]
-            func!(nw_data, args...; kwargs...)
+            if func! == _map_ravens2math_nw!
+                func!(nw_data, nw=parse(Int64,nw), args...; kwargs...) 
+            else
+                func!(nw_data, args...; kwargs...) 
+            end
         end
     else
         func!(data, args...; kwargs...)
@@ -1968,13 +1972,11 @@ function _standardize_cost_terms!(components::Dict{String,<:Any}, comp_order::In
         if haskey(comp, "model") && comp["model"] == 2 && length(comp["cost"]) != comp_order
             std_cost = [0.0 for i in 1:comp_order]
             current_cost = reverse(comp["cost"])
-            #println("gen cost: $(comp["cost"])")
             for i in 1:min(comp_order, length(current_cost))
                 std_cost[i] = current_cost[i]
             end
             comp["cost"] = reverse(std_cost)
             comp["ncost"] = comp_order
-            #println("std gen cost: $(comp["cost"])")
 
             subnet = !isempty(nw) ? " on subnetwork $nw" : ""
             @info "updated $(cost_comp_name) $(comp["index"])$(subnet) cost function with order $(length(current_cost)) to a function of order $(comp_order): $(comp["cost"])"

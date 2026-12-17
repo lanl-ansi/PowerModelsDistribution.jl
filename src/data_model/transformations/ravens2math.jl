@@ -93,6 +93,7 @@ function transform_data_model(
     correct_network_data::Bool=true,
     depth=2
 )::MathematicalModel
+    
     data_math = _map_ravens2math(
         data;
         multinetwork=multinetwork,
@@ -169,7 +170,6 @@ function _map_ravens2math(
                 if haskey(Dict(ravens_obj), "EnergyConsumerSchedule.RegularTimePoints")
                     points = ravens_obj["EnergyConsumerSchedule.RegularTimePoints"]
                     length_points = length(points)
-
                     if length_points < min_length
                         min_length = length_points
                     end
@@ -200,9 +200,8 @@ function _map_ravens2math(
             end
 
 
-            # Perform conversion MM
+            # Perform conversion 
             apply_pmd!(_map_ravens2math_nw!, data_math, _data_ravens; apply_to_subnetworks=true, ravens2math_passthrough=ravens2math_passthrough, ravens2math_extensions=ravens2math_extensions)
-
 
             # Merge dict in vector into data_math dictionary (other for loop to allow multithreading)
             # for nw_dict in nws_vect
@@ -246,58 +245,36 @@ end
 """
 function _map_ravens2math_nw!(data_math::MathematicalModel, data_ravens::RavensModel; ravens2math_passthrough::Dict{String,Vector{String}}=Dict{String,Vector{String}}(), ravens2math_extensions::Vector{<:Function}=Function[], nw::Int=nw_id_default)
 
-    if nw == 0
-        data_math["map"] = Vector{Dict{String,Any}}([
-            Dict{String,Any}("unmap_function" => "_map_math2eng_root!")
-        ])
+    data_math["map"] = Vector{Dict{String,Any}}([
+        Dict{String,Any}("unmap_function" => "_map_math2eng_root!")
+    ])
 
-        _init_base_components!(data_math)
+    _init_base_components!(data_math)
 
-        for property in get(ravens2math_passthrough, "root", String[])
-            if haskey(data_ravens, property)
-                data_math[property] = deepcopy(data_ravens[property])
-            end
+    for property in get(ravens2math_passthrough, "root", String[])
+        if haskey(data_ravens, property)
+            data_math[property] = deepcopy(data_ravens[property])
         end
+    end
 
+    if nw == 0
         for type in pmd_ravens_asset_types
             getfield(PowerModelsDistribution, Symbol("_map_ravens2math_$(type)!"))(data_math, data_ravens; pass_props=get(ravens2math_passthrough, type, String[]))
         end
-
-        # Custom ravens2math transformation functions
-        for ravens2math_func! in ravens2math_extensions
-            ravens2math_func!(data_math, data_ravens)
-        end
-
-        find_conductor_ids!(data_math)
-        _map_conductor_ids!(data_math)
-        _map_settings_vbases_default!(data_math)
-
     else
-        data_math[string(nw)]["map"] = Vector{Dict{String,Any}}([
-            Dict{String,Any}("unmap_function" => "_map_math2eng_root!")
-        ])
-
-        _init_base_components!(data_math[string(nw)])
-
-        for property in get(ravens2math_passthrough, "root", String[])
-            if haskey(data_ravens, property)
-                data_math[property] = deepcopy(data_ravens[property])
-            end
-        end
-
         for type in pmd_ravens_asset_types
-            getfield(PowerModelsDistribution, Symbol("_map_ravens2math_$(type)!"))(data_math[string(nw)], data_ravens; pass_props=get(ravens2math_passthrough, type, String[]), nw=nw)
-        end
-
-        # Custom ravens2math transformation functions
-        for ravens2math_func! in ravens2math_extensions
-            ravens2math_func!(data_math[string(nw)], data_ravens)
-        end
-
-        find_conductor_ids!(data_math[string(nw)])
-        _map_conductor_ids!(data_math[string(nw)])
-        _map_settings_vbases_default!(data_math[string(nw)])
+            getfield(PowerModelsDistribution, Symbol("_map_ravens2math_$(type)!"))(data_math, data_ravens; pass_props=get(ravens2math_passthrough, type, String[]), nw=nw)
+        end            
     end
+
+    # Custom ravens2math transformation functions
+    for ravens2math_func! in ravens2math_extensions
+        ravens2math_func!(data_math, data_ravens)
+    end
+
+    find_conductor_ids!(data_math)
+    _map_conductor_ids!(data_math)
+    _map_settings_vbases_default!(data_math)
 end
 
 """

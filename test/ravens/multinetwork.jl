@@ -2,7 +2,7 @@
 
 @testset "test multinetwork" begin
     @testset "3-bus balanced multinetwork nfa opb" begin
-        math_ts = instantiate_mc_model_ravens(ravens_case3_balanced, NFAUPowerModel, build_mn_mc_opf; multinetwork=true)
+        math_ts = instantiate_mc_model_ravens(ravens_case3_withgens_mn, NFAUPowerModel, build_mn_mc_opf; multinetwork=true)
         result_mn = optimize_model!(
             math_ts,
             relax_integrality=false,
@@ -19,7 +19,7 @@
 
     @testset "apply_voltage_bounds! to multinetworks" begin
         # math = transform_data_model()
-        mn_math = instantiate_mc_model_ravens(ravens_case3_balanced, NFAUPowerModel, build_mn_mc_opf; multinetwork=true)
+        mn_math = instantiate_mc_model_ravens(ravens_case3_withgens_mn, NFAUPowerModel, build_mn_mc_opf; multinetwork=true)
         
         apply_voltage_bounds_math!(mn_math)
         @debug keys(mn_math.data)
@@ -32,6 +32,30 @@
         end
     end
     
+
+    @testset "Confirm multinetwork is properly parsed" begin 
+        nw_math = transform_data_model(ravens_case3_withgens_mn,multinetwork=true)
+
+        @test ismultinetwork(nw_math) # confirm parsing of multinetwork 
+        @test ismath(nw_math) # confirm success of nw_math
+
+        ## case specific test - confirm load_shape is actually parsed in the math model
+        @test !(nw_math["nw"]["1"]["load"]["1"]["pd"] == nw_math["nw"]["1"]["load"]["1"]["pd"])
+
+
+        result = solve_mn_mc_opf(nw_math, ACPUPowerModel, Ipopt.Optimizer)
+
+        # standard solve check 
+        @test r["termination_status"] == LOCALLY_SOLVED
+
+        ## case specific test - confirm solutions are different (load_shape propagates to soltion)
+       
+        @test !(isapprox(r["solution"]["nw"]["1"]["bus"]["1"]["vm"],r["solution"]["nw"]["2"]["bus"]["1"]["vm"]))
+
+        # impliict test that solution can pass ravens transform in multinetwork
+        rawRavensSolution = transform_solution_ravens(result["solution"], nw_math)
+    end
+
     #IEEE13 Feeder does not convert from dss-->ravens
     # @testset "solve_mc_opf_oltc" begin
     #     math = transform_data_model(ravens_IEEE13_Feeder_engr)

@@ -216,7 +216,7 @@
               "ConductingEquipment.BaseVoltage": "BaseVoltage::'BaseV_0.4'",
               "EnergyConsumer.phaseConnection": "PhaseShuntConnectionKind.Y",
               "EnergyConsumer.LoadResponse": "LoadResponseCharacteristic::'Constant kVA'",
-              "EnergyConsumer.LoadProfile": "EnergyConsumerSchedule::'load_shape'",
+              "EnergyConsumer.LoadProfile": "BasicIntervalSchedule::'load_shape'",
               "ConductingEquipment.Terminals": [
                 {
                   "Ravens.cimObjectType": "Terminal",
@@ -250,7 +250,7 @@
               "ConductingEquipment.BaseVoltage": "BaseVoltage::'BaseV_0.4'",
               "EnergyConsumer.phaseConnection": "PhaseShuntConnectionKind.Y",
               "EnergyConsumer.LoadResponse": "LoadResponseCharacteristic::'Constant kVA'",
-              "EnergyConsumer.LoadProfile": "EnergyConsumerSchedule::'load_shape'",
+              "EnergyConsumer.LoadProfile": "BasicIntervalSchedule::'load_shape'",
               "ConductingEquipment.Terminals": [
                 {
                   "Ravens.cimObjectType": "Terminal",
@@ -284,7 +284,7 @@
               "ConductingEquipment.BaseVoltage": "BaseVoltage::'BaseV_0.4'",
               "EnergyConsumer.phaseConnection": "PhaseShuntConnectionKind.Y",
               "EnergyConsumer.LoadResponse": "LoadResponseCharacteristic::'Constant kVA'",
-              "EnergyConsumer.LoadProfile": "EnergyConsumerSchedule::'load_shape'",
+              "EnergyConsumer.LoadProfile": "BasicIntervalSchedule::'load_shape'",
               "ConductingEquipment.Terminals": [
                 {
                   "Ravens.cimObjectType": "Terminal",
@@ -605,7 +605,7 @@
       "EnergyConsumerSchedule.startDay": "Monday",
       "BasicIntervalSchedule.value2Multiplier": "UnitMultiplier.k",
       "BasicIntervalSchedule.value1Multiplier": "UnitMultiplier.k",
-      "Ravens.cimObjectType": "EnergyConsumerSchedule",
+      "Ravens.cimObjectType": "BasicIntervalSchedule",
       "BasicIntervalSchedule.value2Unit": "UnitSymbol.VAr",
       "BasicIntervalSchedule.value1Unit": "UnitSymbol.W",
       "EnergyConsumerSchedule.RegularTimePoints": [
@@ -731,6 +731,7 @@
         }
       ],
       "IdentifiedObject.mRID": "95941138-5523-4e82-9ffa-d19e6f6acf70",
+      "IdentifiedObject.name": "load_shape",
       "EnergyConsumerSchedule.timeStep": 3600
     }
   }
